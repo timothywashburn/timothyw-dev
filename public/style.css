@@ -1,9 +1,12 @@
-body {
+html {
     background-color: rgb(216, 219, 226);
-    width: 960px;
+}
+
+body {
+    background-color: white;
+    max-width: 960px;
     margin: 0 auto;
 }
 
 .page {
-    background-color: white;
 }
