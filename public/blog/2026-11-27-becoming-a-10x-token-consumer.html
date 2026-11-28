@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XYP3WHJ3CE"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+
+        gtag('config', 'G-XYP3WHJ3CE');
+    </script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Becoming a 10x Token Consumer</title>
+    <link rel="stylesheet" href="../lib/normalize.css">
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page" style="padding: 10px">
+    <header>
+        <nav style="display: flex; margin: 10px">
+            <a href="../index.html">Timothy Washburn</a>
+            <ul style="display: flex; gap: 20px; list-style: none; margin: 0">
+                <li><a href="../blog.html">Blog</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <hr>
+
+    <main>
+        <h1>Becoming a 10x Token Consumer</h1>
+        <p><em>
+            Spending 2 billion tokens trying to build software autonomously.
+        </em></p>
+        <p>
+            I've been thinking about autonomous software development for the past several years; for programmers like me who spend weeks of their life automating things to save only a few hours, this is the ultimate piece of software. Recently, though, I find my goals are unfortunately similar to startup bros in Silicon Valley, so I'm sure you too have heard a lot about how programming was actually already solved years ago, and we're the idiots who still read our code instead of having a swarm of agents build our products autonomously. And so I want to take a minute to separate what I'm talking about from the rest of the buzz online. My goal is this: as an individual, to see if it is possible to create helpful software, mostly autonomously.
+        </p>
+        <p>
+            <strong>Helpful</strong>, over well-built, because as much as I hate the look of vibe-coded software, I can still think of several tools I would prefer to have a vibe coded version over it simply not existing. This is certainly not the case for all of the projects I work on, but a good portion of them fit in the category of 1) I or someone would benefit from it, while 2) there are absolutely better things I should be doing with my time right now.
+        </p>
+        <p>
+            <strong>Mostly autonomous</strong>, because the thing I'm trying to create doesn't exist yet, and since it doesn't, there's no way I can expect Claude to be able to read my mind to figure out exactly what I want. Even I don't know exactly what I'm looking for; the development process involves constant iteration to figure out what works and what doesn't. So definitionally, there's no way to fully remove myself from this process, but I'd like it to still be a few steps removed from most of my current projects, where I'm still hands on in every part of development, even if I'm using Claude.
+        </p>
+        <p>
+            And lastly, <strong>as an individual</strong>, as I think the process looks very different in industry. In industry, companies can afford to spend thousands of human hours testing to figure out exactly what agents can and cannot do, and to build a functional system on top of that. For me, if it's not possible to create something that will save me time in around a hundred hours, it simply isn't worth it right now.
+        </p>
+        <h3>Building coda, to Build Software for Me</h3>
+        <p>
+            Having used Claude since October 2024, I've felt that Opus 5.5 has been a strong improvement from previous models, as now it regularly proves itself useful in my day-to-day tasks, especially in my recent systems administration focused projects.
+        </p>
+        <p>
+            With Opus 5.5 as the model, this is an approximation of the system I built around it:
+        </p>
+        <h4>The Main Development Pipeline</h4>
+        <ol>
+            <li>
+                <p>
+                    <strong>Ingesting:</strong> For small fixes and changes, I directly create a task for the build pipeline pick up. For anything larger, I first work with an agent to do mock-ups and discuss the design of the new features, which the agent then files as one or more tasks. Regardless of which method they are created by, the tasks are then ingested by another agent, which prioritizes them and puts them into the build queue.
+                </p>
+                <p>
+                    Part of making the development process more autonomous includes detecting and fixing issues within the live system, so error detection tooling automatically reports errors thrown and which also gets ingested into the build queue at this step.
+                </p>
+            </li>
+            <li>
+                <p>
+                    <strong>Building:</strong> Builder agents are then spun up in sandboxed environments and given a single item to work on. Each agent is responsible for spec changes, implementation, and building out appropriate tests. I've also provided each agent with tooling that allows it to run and inspect the product, as well as full access to the test suite, giving it more ways to validate its work before passing it on.
+                </p>
+            </li>
+            <li>
+                <p>
+                    <strong>Testing:</strong> When the builder finishes, its work is passed to the test stage to ensure that all the appropriate tests are passing.
+                </p>
+            </li>
+            <li>
+                <p>
+                    <strong>Evaluation:</strong> Agents then take a look at the proposed changes and look for security issues, design spec adherence; basically anything that is not testable and requires manual review. If evaluation fails, the task is put back in build queue with the changes requested for another build agent to pick up and implement. If it passes, the code is merged automatically and deployed by a CI/CD workflow.
+                </p>
+            </li>
+        </ol>
+
+        <h4>Design and Specification</h4>
+        <p>
+            Figuring out how to set up a design and specification system was probably the most important part of this project. While other components like testing are equally critical, it's easier to decide how to set them up. With design, there is no one right way to do it, and it's additionally complicated knowing the ways humans have traditionally done design for software have no guarantees to work well for LLMs. Knowing this, I experimented with a couple of different approaches, from tracking my human intent alongside agent made specs and decisions, to putting more emphasis on specs vs on tests, to playing with how much the agents were allowed to change the spec themselves, etc.
+        </p>
+        <p>
+            By the end of the experiment, I had simplified the system to a tree of spec decisions grouped together by similarity to help both me and the agents read it. Each piece of spec would link to tests proving its implementation, and link to agent decisions if applicable to justify the existence of a spec. Builder agents could add to and change the spec, and it showed up in my dashboard for me to easily request changes or reject decisions that had been made.
+        </p>
+        <figure>
+            <img src="2026-11-26-becoming-a-10x-token-consumer/coda-dashboard-spec.png" alt="">
+            <figcaption>
+                A screenshot of the software development tool's UI, showing a spec.
+            </figcaption>
+        </figure>
+
+        <h3>1,000 Chances to Mess Up</h3>
+        <p>
+            I'm positive what I'm doing here is far from ideal. There's certainly a better way to keep track of spec, and a better way to split the responsibilities of the builder agent, among a myriad of other poor decisions I certainly made. I recognize in order for this to be successful, it's not that I need to have one particularly amazing idea to carry the entire system; I just need to take the right fork in the road 1,000 times in a row, and the chance of that happening on my first try is effectively zero.
+        </p>
+        <p>
+            So in order to get this working, I'd need to do a lot more experimentation and iteration. However, working on a project like this consumes billions of tokens, runs thousands of tests thousands of times, and demands a lot of time for agents to work. This is why it is clear to me that it's not possible to build this sort of system in a reasonable timeframe.
+        </p>
+
+        <h3>Poisoned Context</h3>
+        <p>
+            On top of that there's another issue that stems from LLMs inherently being blackbox systems. You feed them an input and they spit out some output, and no one knows exactly why a specific input causes a specific output. This very quickly becomes an issue when building a large scale system like this because it means <strong>every single token an AI reads</strong> is critical to its ability to make intelligent decisions, but no one really knows how much different types of inputs affect its ability to do certain jobs.
+        </p>
+        <p>
+            This manifests in so many ways that any person who uses AI frequently is probably aware of many of them and unaware of so many more. For example, it's well known that putting arbitrary timeout delays in your code is almost always terrible. Anyone who writes React has probably seen an LLM write something like:
+        </p>
+        <pre><code>setTimeout(() => renderScreen(), 0); // fixes screen flickering</code></pre>
+        <p>
+            or in your Python testing framework:
+        </p>
+        <pre><code>account = manager.create_account(name="joe")
+time.sleep(5) # wait 5 seconds for the account to be created
+assertEquals(account.name, "joe")</code></pre>
+        <p>
+            These examples of code might seem bad enough on their own, but they are substantially worse to deal with when this code makes it into the main branch and becomes part of the context other agents have when writing their own code. The same thing can be seen with code comments, where the existence of code comments seems to invite other agents to write their own, even longer comments. Both of these cancers are fortunately easy for us to notice and easy to say "yeah that's just bad" and write a test to block it, but my point extends way further than these simple examples. The instant you have an agent explore a codebase and read even just a few files and specs, the agent's output will have been poisoned by what it has read previously, and if you're not watching it you'll be none the wiser. I think it will require a fundamental shift in the way that large language models operate to get around a problem like this.
+        </p>
+
+        <h3>What That Means Today</h3>
+
+        <h4>About the Industry</h4>
+        <p>
+            To be honest, I'm not convinced. If there are so many companies out there like I suspect working on automating software, and talk after talk <a href="https://www.youtube.com/watch?v=O_zcc6Xl12g">like this</a>, why are there still not examples of software being built in the public eye? Of course those companies will want to keep their methods to themselves. But even still, I'm not aware of a single known instance of a large piece of software being maintained autonomously by agents. I still believe it to be entirely possible, but I'm more confident now there hasn't been enough time yet for people to figure much out.
+        </p>
+
+        <h4>To anyone else in my position</h4>
+        <p>
+            I honestly don't know where we'll be in 10 years. But right now, it still seems entirely unviable to create software on your own in a manner like this. It seems unavoidable that AI tools will be heavily involved in the future of software engineering, but seeing firsthand these incredibly intelligent agents that know 100x more than me in any field I have interest in completely deteriorate after reading a few files, I'm not nearly as worried. If anything, my worry is about the industry becoming boring and unpleasant to work in, but I suppose that's a conversation for another time.
+        </p>
+        <p>
+            As for what to do, I think maintaining a healthy balance of skills is critical to finding success in the future. For anyone who refuses to use AI there's some incredible value from doing projects like these; I believe you pick up an intuition for interacting with these models in a way that you cannot gain from observing others. For anyone who feels learning programming is pointless, I've never felt like there's a more important time for me to be working on my fundamental skills that underpin every decision I'll make in the future, regardless of whether it's guided by AI or not.
+        </p>
+        <p>
+            Anyway, I think there's still a lot to be hopeful for and excited about. Just clearly not the product these agents built:
+        </p>
+        <figure>
+            <img src="2026-11-26-becoming-a-10x-token-consumer/pat.png" alt="">
+            <figcaption>
+                After 120,000 lines of code in coda, and 80,000 lines here in Pat, this is what the web version of the multi-platform CRUD app looked like... entirely unusable.
+            </figcaption>
+        </figure>
+
+        <hr>
+
+        <h3>Afterword</h3>
+        <p>
+            Hello! Welcome to my blog! I hope to see you here often, though I'm afraid that's more on me than it is on you. It gets pretty crazy around here being in the middle of my Computer Science degree, though starting to write has been on my mind for a while, so why not start now. For the past few days I've been working on this AI infrastructure project pretty much around the clock. Today I decided it was absolutely not going to work out with the time I have on my hands, so while it's still fresh on my mind I wanted to talk about it.
+        </p>
+        <p>
+            -Timothy W
+        </p>
+    </main>
+</div>
+</body>
+</html>
